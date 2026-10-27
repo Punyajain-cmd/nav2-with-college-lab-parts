@@ -15,6 +15,7 @@ class UMB(PoseWatcher):
         g = lambda n, v: self.declare_parameter(n, v).value
         self.side, self.runs, self.out, self.cfg = g('side', 1.0), g('runs', 5), g('out', '/tmp/umbmark.csv'), g('config', '?')
         self.v, self.w = g('v', 0.15), g('w', 0.8)
+        self.dirs = g('directions', 'CCW,CW').split(',')
 
     def leg(self, h0, sign):
         ok = True
@@ -43,7 +44,7 @@ class UMB(PoseWatcher):
             # ex/ey/err = true return error (ground truth); odom_err = |true - odometry-believed| displacement, i.e. odometry error
             if new: wr.writerow(['config', 'direction', 'run', 'completed', 'ex_m', 'ey_m', 'err_m', 'eyaw_deg',
                                  'odom_ex_m', 'odom_ey_m', 'odom_err_m', 'duration_s'])
-            for direction, sign in (('CCW', 1), ('CW', -1)):
+            for direction, sign in [(d, 1 if d == 'CCW' else -1) for d in self.dirs]:
                 for r in range(self.runs):
                     g0, o0, t0 = self.gt, self.est('odom'), time.time()
                     ok = all([self.leg(wrap(o0[2] + sign * k * math.pi / 2), sign) for k in range(4)])

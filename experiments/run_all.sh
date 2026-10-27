@@ -14,8 +14,11 @@ run() { # $1 launch args, $2 delay, $3 command
 }
 for c in $CONFIGS; do
   if [[ $WHAT == umb || $WHAT == all ]]; then
-    run "mode:=sim nav:=false $(args $c) x0:=2.2 y0:=2.6 seed:=7" 16 \
-      "timeout 900 ros2 run uno_nav2_bringup umbmark --ros-args -p config:=$c -p runs:=5 -p out:=$R/umbmark.csv"
+    # same free 1x1 m square for both directions: CCW starts at its SW corner, CW at its NW corner (facing +x)
+    for d in "CCW 2.6" "CW 3.6"; do set -- $d
+      run "mode:=sim nav:=false $(args $c) x0:=2.2 y0:=$2 seed:=7" 16 \
+        "timeout 900 ros2 run uno_nav2_bringup umbmark --ros-args -p config:=$c -p runs:=5 -p directions:=$1 -p out:=$R/umbmark.csv"
+    done
   fi
   if [[ $WHAT == nav || $WHAT == all ]]; then
     for s in ${SESSIONS:-0 1 2 3}; do
