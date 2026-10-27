@@ -7,7 +7,7 @@ R=${R:-/ws/experiments/results}
 GOALS=("[3.2,1.0,4.4,2.2,3.0,3.4,0.6,2.4,1.0,1.0]" "[2.0,2.6,4.5,3.6,4.4,0.5,2.2,0.5,1.0,1.0]"
        "[0.5,3.5,2.6,3.4,4.5,2.0,3.2,0.5,1.0,1.0]" "[2.0,1.2,3.3,2.5,1.0,2.4,0.5,0.5,1.0,1.0]")
 args() { case $1 in ideal) echo "config:=ideal ekf:=false";; naive) echo "config:=naive ekf:=false";;
-         inferred) echo "config:=inferred ekf:=true";; inferred_imu) echo "config:=inferred ekf:=true imu:=true";; esac; }
+         inferred) echo "config:=inferred ekf:=true";; inferred_noekf) echo "config:=inferred ekf:=false";; inferred_imu) echo "config:=inferred ekf:=true imu:=true";; esac; }
 run() { # $1 launch args, $2 delay, $3 command
   sudo docker rm -f roscon_exp >/dev/null 2>&1
   DOCKER_ARGS="--name roscon_exp" ./ros.sh "ros2 launch uno_nav2_bringup bringup.launch.py $1 > /tmp/launch.log 2>&1 & sleep $2; $3; kill -INT %1; sleep 4; pkill -9 -f gz; true"
