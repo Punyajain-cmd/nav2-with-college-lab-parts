@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Runs every SIMULATION experiment in fresh containers. Usage: experiments/run_all.sh [umb|nav|lat|all] [configs...]
+set -u; cd "$(dirname "$0")/.."
+WHAT=${1:-all}; shift || true
+CONFIGS=${*:-"ideal naive inferred inferred_imu"}
+R=${R:-/ws/experiments/results}
+GOALS=("[3.2,1.0,4.4,2.2,3.0,3.4,0.6,2.4,1.0,1.0]" "[2.0,2.6,4.5,3.6,4.4,0.5,2.2,0.5,1.0,1.0]"
+       "[0.5,3.5,2.6,3.4,4.5,2.0,3.2,0.5,1.0,1.0]" "[2.0,1.2,3.3,2.5,1.0,2.4,0.5,0.5,1.0,1.0]")
+args() { case $1 in ideal) echo "config:=ideal ekf:=false";; naive) echo "config:=naive ekf:=false";;
+         inferred) echo "config:=inferred ekf:=true";; inferred_imu) echo "config:=inferred ekf:=true imu:=true";; esac; }
+run() { # $1 launch args, $2 delay, $3 command
+  sudo docker rm -f roscon_exp >/dev/null 2>&1
+  DOCKER_ARGS="--name roscon_exp" ./ros.sh "ros2 launch uno_nav2_bringup bringup.launch.py $1 > /tmp/launch.log 2>&1 & sleep $2; $3; kill -INT %1; sleep 4; pkill -9 -f gz; true"
+}
+for c in $CONFIGS; do
+  if [[ $WHAT == umb || $WHAT == all ]]; then
+    run "mode:=sim nav:=false $(args $c) x0:=2.2 y0:=2.6 seed:=7" 16 \
+      "timeout 900 ros2 run uno_nav2_bringup umbmark --ros-args -p config:=$c -p runs:=5 -p out:=$R/umbmark.csv"
+  fi
+  if [[ $WHAT == nav || $WHAT == all ]]; then
+    for s in ${SESSIONS:-0 1 2 3}; do
+      run "mode:=sim $(args $c) seed:=$((s+1))" 22 \
+        "timeout 600 ros2 run uno_nav2_bringup nav_trials --ros-args -p config:=$c -p session:=$s -p goals:='${GOALS[$s]}' -p out:=$R/nav_trials.csv -p traj:=$R/nav_traj.csv"
+    done
+  fi
+done
+if [[ $WHAT == lat || $WHAT == all ]]; then   # serial RTT measured inside the real UnoSystem plugin, against the pty emulator
+  run "mode:=emulator nav:=false config:=inferred ekf:=false latency_log:=$R/latency_emulator.csv" 4 "sleep 60"
+fi
