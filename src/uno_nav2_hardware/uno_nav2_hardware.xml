@@ -1,0 +1,5 @@
+<library path="uno_nav2_hardware">
+  <class name="uno_nav2_hardware/UnoSystem" type="uno_nav2_hardware::UnoSystem" base_class_type="hardware_interface::SystemInterface">
+    <description>ros2_control SystemInterface for an Arduino Uno + L298N + direction-less slot encoders + HC-SR04 over a line serial protocol</description>
+  </class>
+</library>
