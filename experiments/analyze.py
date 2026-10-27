@@ -10,10 +10,10 @@ import matplotlib.pyplot as plt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R, P, M = (os.path.join(ROOT, d) for d in ('experiments/results', 'experiments/plots', 'media'))
 os.makedirs(P, exist_ok=True); os.makedirs(M, exist_ok=True)
-ORDER = ['ideal', 'naive', 'inferred', 'inferred_imu']
+ORDER = ['ideal', 'naive', 'inferred_noekf', 'inferred', 'inferred_imu']
 LABEL = {'ideal': 'ideal encoders\n(signed, 4096/rev)', 'naive': 'direction-less\n20 slots, no fix',
-         'inferred': 'PWM-sign inference\n+ EKF', 'inferred_imu': 'inference + EKF\n+ optional gyro'}
-COL = {'ideal': '#555555', 'naive': '#c0392b', 'inferred': '#0a5235', 'inferred_imu': '#2e86c1'}
+         'inferred': 'PWM-sign inference\n+ EKF', 'inferred_noekf': 'PWM-sign inference\n(no EKF)', 'inferred_imu': 'inference + EKF\n+ optional gyro'}
+COL = {'inferred_noekf': '#27ae60', 'ideal': '#555555', 'naive': '#c0392b', 'inferred': '#0a5235', 'inferred_imu': '#2e86c1'}
 TAG = 'SIMULATION (Gazebo twin + Uno emulator)'
 
 
@@ -43,15 +43,17 @@ if umb:
         oe = np.array([float(r['odom_err_m']) for r in rr])
         cg = {}
         for d in ('CW', 'CCW'):
-            q = [r for r in rr if r['direction'] == d]
+            q = [r for r in rr if r['direction'] == d and r['completed'] == '1']   # UMBmark: completed squares only
+            if not q: continue
             cg[d] = np.hypot(np.mean([float(r['odom_ex_m']) for r in q]), np.mean([float(r['odom_ey_m']) for r in q]))
         summary[f'umbmark_{c}'] = dict(n=len(rr), completed=sum(int(r['completed']) for r in rr),
                                       odom_err_mean_m=round(float(oe.mean()), 3), odom_err_max_m=round(float(oe.max()), 3),
-                                      emax_m=round(float(max(cg.values())), 3))
+                                      emax_m=round(float(max(cg.values())), 3) if cg else None,
+                                      odom_err_median_m=round(float(np.median(oe)), 3))
     a1.axhline(0, c='k', lw=.5); a1.axvline(0, c='k', lw=.5); a1.set_aspect('equal', 'datalim')
     a1.set_xlabel('odometry error x [m]'); a1.set_ylabel('odometry error y [m]'); a1.set_title('UMBmark 1 m square: true − odometry end point')
     a1.legend(fontsize=7, ncol=2); stamp(a1)
-    ks = [c for c in cfgs if f'umbmark_{c}' in summary]
+    ks = [c for c in cfgs if summary.get(f'umbmark_{c}', {}).get('emax_m') is not None]
     a2.bar(range(len(ks)), [summary[f'umbmark_{c}']['emax_m'] for c in ks], color=[COL[c] for c in ks])
     a2.set_xticks(range(len(ks))); a2.set_xticklabels([LABEL[c] for c in ks], fontsize=8)
     a2.set_ylabel('E_max,syst [m] (UMBmark)'); a2.set_yscale('log'); a2.set_title('Systematic odometry error (lower is better)')
