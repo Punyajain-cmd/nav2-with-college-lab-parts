@@ -58,7 +58,16 @@ python3 experiments/make_gif.py naive inferred   # -> media/sim_nav2.gif
 ```
 Every number in `experiments/results` comes from these scripts; see **Results** below for what they do and do not show.
 
-RESULTS_PLACEHOLDER
+**SIMULATION results** (Gazebo twin + Uno emulator; no wheel slip, so real numbers will be worse; real robot PENDING):
+
+| config | UMBmark 1 m square: runs / completed / median odom err | Nav2 goals reached (≤0.25 m true err) | median true err | median drift |
+|---|---|---|---|---|
+| ideal (signed, 4096 ticks) | 10 / 9 / 0.002 m | 19/20 | 0.133 m | 0.038 m |
+| naive (20 slots, no sign) | 7 / 0 / 2.83 m | 1/10 | 2.29 m | 2.13 m |
+| inferred (PWM sign + EKF) | 1 / 0 / 23.5 m (EKF diverged, cause unknown) | 3/10 (Nav2 reported 6) | 0.325 m | 0.394 m |
+| inferred, no EKF | 4 / 0 / 0.24 m | not run | – | – |
+
+Serial RTT (emulator, n=3250): p50 4.14 ms, p95 4.6 ms, max 8.76 ms. One ideal CW run failed on a collision. The MPU6050 config was not run. Full data: experiments/results/summary.json; plots in experiments/plots/.
 
 ## Hardware bring-up checklist (real robot)
 
