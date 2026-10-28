@@ -61,7 +61,7 @@ class UMB(PoseWatcher):
                            round(math.degrees(wrap(g1[2] - g0[2])), 2), round(ox, 4), round(oy, 4), round(math.hypot(ox, oy), 4),
                            round(time.time() - t0, 1)]
                     # EKF vs raw controller odometry displacement (0 when the EKF is off): a large value = filter divergence
-                    r1 = self.raw; rd = math.hypot(r1[0] - r0[0], r1[1] - r0[1]); ed = math.hypot(o1[0] - o0[0], o1[1] - o0[1])
+                    r1 = self.raw; rd = math.hypot(r1[0] - r0[0], r1[1] - r0[1]) if (r0 and r1) else float('nan'); ed = math.hypot(o1[0] - o0[0], o1[1] - o0[1])
                     row += [round(self.raw_gap, 3), round(abs(ed - rd), 4), int(pub_ok and self.publishers_ok())]
                     wr.writerow(row); f.flush(); self.get_logger().info(str(row))
 
