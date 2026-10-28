@@ -25,14 +25,14 @@
   "odom_max_gap_s": 0.063
  },
  "umbmark_inferred_v1": {
-  "n": 5,
-  "completed": 5,
-  "odom_err_mean_m": 0.073,
-  "odom_err_max_m": 0.093,
-  "emax_m": 0.055,
-  "odom_err_median_m": 0.073,
+  "n": 10,
+  "completed": 10,
+  "odom_err_mean_m": 0.273,
+  "odom_err_max_m": 1.071,
+  "emax_m": 0.427,
+  "odom_err_median_m": 0.085,
   "single_publisher_all": true,
-  "odom_max_gap_s": 0.056
+  "odom_max_gap_s": 0.067
  },
  "umbmark_inferred": {
   "n": 10,
@@ -64,6 +64,17 @@
   "true_err_median_m": 2.306,
   "drift_median_m": 2.396,
   "drift_max_m": 3.159,
+  "single_publisher_all": true
+ },
+ "nav_inferred_v1": {
+  "n": 3,
+  "success": 3,
+  "success_rate": 1.0,
+  "nav2_reported_success": 3,
+  "time_to_goal_median_s": 15.9,
+  "true_err_median_m": 0.108,
+  "drift_median_m": 0.034,
+  "drift_max_m": 0.058,
   "single_publisher_all": true
  },
  "nav_inferred": {
