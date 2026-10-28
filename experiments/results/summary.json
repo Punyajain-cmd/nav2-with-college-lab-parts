@@ -1,0 +1,80 @@
+{
+ "excluded_stalled_runs": {
+  "umbmark": 2,
+  "nav": 0,
+  "stall_threshold_s": 1.0
+ },
+ "umbmark_ideal": {
+  "n": 10,
+  "completed": 10,
+  "odom_err_mean_m": 0.002,
+  "odom_err_max_m": 0.002,
+  "emax_m": 0.002,
+  "odom_err_median_m": 0.002,
+  "single_publisher_all": true,
+  "odom_max_gap_s": 0.113
+ },
+ "umbmark_naive": {
+  "n": 7,
+  "completed": 0,
+  "odom_err_mean_m": 2.862,
+  "odom_err_max_m": 3.695,
+  "emax_m": null,
+  "odom_err_median_m": 2.874,
+  "single_publisher_all": true,
+  "odom_max_gap_s": 0.063
+ },
+ "umbmark_inferred_v1": {
+  "n": 5,
+  "completed": 5,
+  "odom_err_mean_m": 0.073,
+  "odom_err_max_m": 0.093,
+  "emax_m": 0.055,
+  "odom_err_median_m": 0.073,
+  "single_publisher_all": true,
+  "odom_max_gap_s": 0.056
+ },
+ "umbmark_inferred": {
+  "n": 10,
+  "completed": 10,
+  "odom_err_mean_m": 0.131,
+  "odom_err_max_m": 0.284,
+  "emax_m": 0.135,
+  "odom_err_median_m": 0.104,
+  "single_publisher_all": true,
+  "odom_max_gap_s": 0.055
+ },
+ "nav_ideal": {
+  "n": 20,
+  "success": 20,
+  "success_rate": 1.0,
+  "nav2_reported_success": 20,
+  "time_to_goal_median_s": 16.7,
+  "true_err_median_m": 0.131,
+  "drift_median_m": 0.036,
+  "drift_max_m": 0.059,
+  "single_publisher_all": true
+ },
+ "nav_naive": {
+  "n": 20,
+  "success": 3,
+  "success_rate": 0.15,
+  "nav2_reported_success": 3,
+  "time_to_goal_median_s": 15.3,
+  "true_err_median_m": 2.306,
+  "drift_median_m": 2.396,
+  "drift_max_m": 3.159,
+  "single_publisher_all": true
+ },
+ "nav_inferred": {
+  "n": 20,
+  "success": 9,
+  "success_rate": 0.45,
+  "nav2_reported_success": 20,
+  "time_to_goal_median_s": 17.6,
+  "true_err_median_m": 0.268,
+  "drift_median_m": 0.23,
+  "drift_max_m": 0.456,
+  "single_publisher_all": true
+ }
+}
