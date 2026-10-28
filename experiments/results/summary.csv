@@ -70,3 +70,9 @@ nav_inferred,true_err_median_m,0.268
 nav_inferred,drift_median_m,0.23
 nav_inferred,drift_max_m,0.456
 nav_inferred,single_publisher_all,True
+serial_rtt_emulator,n,3250
+serial_rtt_emulator,mean_ms,4.18
+serial_rtt_emulator,p50_ms,4.14
+serial_rtt_emulator,p95_ms,4.6
+serial_rtt_emulator,p99_ms,4.9
+serial_rtt_emulator,max_ms,8.76

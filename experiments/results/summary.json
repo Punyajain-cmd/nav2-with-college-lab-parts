@@ -87,5 +87,13 @@
   "drift_median_m": 0.23,
   "drift_max_m": 0.456,
   "single_publisher_all": true
+ },
+ "serial_rtt_emulator": {
+  "n": 3250,
+  "mean_ms": 4.18,
+  "p50_ms": 4.14,
+  "p95_ms": 4.6,
+  "p99_ms": 4.9,
+  "max_ms": 8.76
  }
 }

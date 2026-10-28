@@ -122,3 +122,15 @@ Draw the room's map (or adapt `tools/make_world.py`) and start the robot at `x0,
 
 ## License
 Apache-2.0, see `LICENSE`.
+
+## Results v2 (2026-10-28, sim, fixed seeds; v1 archived in experiments/results/v1)
+| config | UMBmark squares n | completed | median odom err [m] | E_max,syst [m] | Nav2 goals n | success (<0.25 m) | median true err [m] |
+|---|---|---|---|---|---|---|---|
+| ideal | 10 | 10 | 0.002 | 0.002 | 20 | 20 | 0.131 |
+| naive | 7 (+2 excluded, machine freeze) | 0 | 2.874 | – | 20 | 3 | 2.306 |
+| inferred v2 (lag model) + EKF | 10 | 10 | 0.104 | 0.135 | 20 | 9 | 0.268 |
+| inferred v1 (dead-time) + EKF | 10 | 10 | 0.085 (max 1.07) | 0.427 | 3 (stopped early) | 3 | 0.108 |
+
+The v1 23.5 m "EKF divergence" was not the filter: when the odometry source (ros2_control_node) stalls while the
+EKF keeps running, robot_localization dead-reckons the last velocity (reproduced: 13 m and 41 m, see
+experiments/results/freeze_repro). Runs with an odom gap > 1 s or a second odom publisher are now flagged and excluded.
