@@ -28,6 +28,13 @@ def stamp(ax):
 
 summary = {}
 umb, nav, lat = rows('umbmark.csv'), rows('nav_trials.csv'), rows('latency_emulator.csv')
+# Runs during which the whole machine froze (odom stream gap > 1 s: VM/container suspended, every process stopped
+# in wall time) are not robot behaviour; they are excluded and counted. This freeze is what produced v1's 23.5 m EKF
+# "divergence" (the EKF dead-reckons its last velocity across the gap).
+STALL = 1.0
+stalled = lambda r: float(r.get('odom_max_gap_s') or 0) > STALL or r.get('single_publisher', '1') != '1'
+summary['excluded_stalled_runs'] = {'umbmark': sum(map(stalled, umb)), 'nav': sum(map(stalled, nav)), 'stall_threshold_s': STALL}
+umb, nav = [r for r in umb if not stalled(r)], [r for r in nav if not stalled(r)]
 cfgs = [c for c in ORDER if any(r['config'] == c for r in umb + nav)]
 
 # ---- UMBmark ----
