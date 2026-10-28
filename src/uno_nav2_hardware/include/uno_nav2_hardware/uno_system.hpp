@@ -32,7 +32,7 @@ private:
   long prev_t_[2] = {0, 0}; bool first_ = true;
   double pos_[2] = {0, 0}, vel_[2] = {0, 0}, cmd_[2] = {0, 0}, range_ = 0.0, last_read_t_ = 0;
   int last_pwm_[2] = {0, 0};
-  DirectionEstimator dir_[2];
+  DirectionEstimator dir_[2]; LagDirectionEstimator lag_[2]; bool use_lag_ = true;
   double t0_ = 0; std::vector<double> lat_samples_;
 };
 }  // namespace uno_nav2_hardware

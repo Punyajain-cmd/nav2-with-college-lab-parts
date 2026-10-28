@@ -5,7 +5,8 @@
 Experiment config:  config:=ideal | naive | inferred      ekf:=true|false   imu:=true|false   nav:=true|false
   ideal    = signed 4096-count encoders (what tutorials assume; sim/emulator only)
   naive    = direction-less 20-slot encoders, every tick counted forward (no fix)
-  inferred = direction-less 20-slot encoders + PWM-sign inference + dead-time (the fix)"""
+  inferred = direction-less 20-slot encoders + PWM-sign inference through a motor-lag model (the fix, v2)
+  inferred_v1 = same, but the v1 dead-time timer rule (kept for the ablation)"""
 import os, tempfile, yaml
 from ament_index_python.packages import get_package_share_directory as share
 from launch import LaunchDescription
@@ -23,9 +24,10 @@ def setup(ctx):
     bring, desc = share('uno_nav2_bringup'), share('uno_nav2_description')
     port = g('port') if mode == 'real' else '/tmp/uno_nav2'
     enc = {'ideal': ('true', '4096', 'false', 'ideal'), 'naive': ('false', '20', 'false', 'slots20'),
-           'inferred': ('false', '20', 'true', 'slots20')}[cfg]
+           'inferred': ('false', '20', 'true', 'slots20'), 'inferred_v1': ('false', '20', 'true', 'slots20')}[cfg]
+    dmodel = 'deadtime' if cfg == 'inferred_v1' else 'lag'
     xacro_args = (f" sim:={'true' if mode == 'sim' else 'false'} port:={port} encoder_signed:={enc[0]} ticks_per_rev:={enc[1]}"
-                  f" direction_inference:={enc[2]} startup_delay_s:={'2.0' if mode == 'real' else '0.0'} latency_log:={g('latency_log')}")
+                  f" direction_inference:={enc[2]} direction_model:={dmodel} startup_delay_s:={'2.0' if mode == 'real' else '0.0'} latency_log:={g('latency_log')}")
     robot_description = ParameterValue(Command(['xacro ', os.path.join(desc, 'urdf', 'uno_bot.urdf.xacro'), xacro_args]), value_type=str)
 
     # same controllers.yaml everywhere; only enable_odom_tf flips when the EKF owns odom->base_link
@@ -85,7 +87,7 @@ def generate_launch_description():
     A = DeclareLaunchArgument
     return LaunchDescription([
         A('mode', default_value='sim', choices=['sim', 'emulator', 'real']),
-        A('config', default_value='inferred', choices=['ideal', 'naive', 'inferred']),
+        A('config', default_value='inferred', choices=['ideal', 'naive', 'inferred', 'inferred_v1']),
         A('ekf', default_value='true'), A('imu', default_value='false'), A('nav', default_value='true'),
         A('port', default_value='/dev/ttyACM0'), A('x0', default_value='1.0'), A('y0', default_value='1.0'),
         A('map', default_value=''), A('seed', default_value='1'), A('latency_log', default_value=''),

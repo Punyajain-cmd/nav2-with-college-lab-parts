@@ -22,7 +22,7 @@ class Trials(PoseWatcher):
         self.ac = ActionClient(self, NavigateToPose, 'navigate_to_pose')
 
     def log_traj(self, w, k):
-        e = self.est()
+        e = self.est(wait=0.0)
         if w and self.gt and e: w.writerow([self.cfg, self.sess, k, round(time.time(), 2), *[round(v, 3) for v in self.gt + e]])
 
     def run(self):
@@ -34,12 +34,13 @@ class Trials(PoseWatcher):
         with open(self.out, 'a', newline='') as f:
             wr = csv.writer(f)
             if new: wr.writerow(['config', 'session', 'trial', 'goal_x', 'goal_y', 'nav2_status', 'success', 'time_s',
-                                 'true_err_m', 'believed_err_m', 'drift_m'])
+                                 'true_err_m', 'believed_err_m', 'drift_m', 'odom_max_gap_s', 'single_publisher'])
             for k in range(len(self.goals) // 2):
                 gx, gy = self.goals[2 * k], self.goals[2 * k + 1]
                 goal = NavigateToPose.Goal(); ps = PoseStamped(); ps.header.frame_id = 'map'
                 ps.header.stamp = self.get_clock().now().to_msg(); ps.pose.position.x, ps.pose.position.y = gx, gy
                 ps.pose.orientation.w = 1.0; goal.pose = ps
+                self.health_reset(); pub_ok = self.publishers_ok()
                 t0 = time.time(); fut = self.ac.send_goal_async(goal)
                 while not fut.done(): self.spin_for(0.05)
                 gh = fut.result(); status = 'REJECTED'
@@ -55,7 +56,7 @@ class Trials(PoseWatcher):
                 g, e = self.gt, self.est()
                 te, be, dr = math.hypot(g[0] - gx, g[1] - gy), math.hypot(e[0] - gx, e[1] - gy), math.hypot(g[0] - e[0], g[1] - e[1])
                 row = [self.cfg, self.sess, k, gx, gy, status, int(status == 'SUCCEEDED' and te < self.tol), round(dt, 2),
-                       round(te, 3), round(be, 3), round(dr, 3)]
+                       round(te, 3), round(be, 3), round(dr, 3), round(self.raw_gap, 3), int(pub_ok and self.publishers_ok())]
                 wr.writerow(row); f.flush(); self.get_logger().info(str(row))
         if tf: tf.close()
 

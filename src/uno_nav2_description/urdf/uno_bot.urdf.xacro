@@ -7,7 +7,8 @@
   <xacro:arg name="port" default="/tmp/uno_nav2"/>             <!-- /dev/ttyACM0 on the real robot -->
   <xacro:arg name="encoder_signed" default="false"/>          <!-- true only for the 'ideal' experiment config -->
   <xacro:arg name="ticks_per_rev" default="20"/>
-  <xacro:arg name="direction_inference" default="true"/>     <!-- PWM-sign inference + dead-time (the fix) -->
+  <xacro:arg name="direction_inference" default="true"/>     <!-- PWM-sign inference (the fix) -->
+  <xacro:arg name="direction_model" default="lag"/>     <!-- lag = motor-model sign (v2), deadtime = v1 timer rule -->
   <xacro:arg name="startup_delay_s" default="0.0"/>           <!-- 2.0 on a real Uno (auto-reset on port open) -->
   <xacro:arg name="latency_log" default=""/>
 
@@ -74,6 +75,8 @@
       <param name="ticks_per_rev">$(arg ticks_per_rev)</param>
       <param name="encoder_signed">$(arg encoder_signed)</param>
       <param name="direction_inference">$(arg direction_inference)</param>
+      <param name="direction_model">$(arg direction_model)</param>
+      <param name="motor_tau_s">0.12</param>          <!-- MEASURE-ME: motor time constant (step PWM, time to 63% speed) -->
       <param name="dead_time_s">0.15</param>          <!-- MEASURE-ME: ~motor spin-down time after PWM sign flip -->
       <param name="stop_timeout_s">0.25</param>       <!-- no tick for this long => wheel considered stopped -->
       <param name="min_pwm">${min_pwm}</param>

@@ -5,6 +5,8 @@
 #pragma once
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
+#include <algorithm>
 #include <string>
 
 namespace uno_nav2_hardware {
@@ -46,5 +48,34 @@ public:
   int sign() const { return est_; }
 private:
   double dead_, stop_, since_ = 0, last_tick_ = -1e9; int est_ = 1, pending_ = 0;
+};
+
+// v2 of the fix: motor-lag model ("lag" mode, default).
+// The dead-time rule above switches sign on a timer, so a short PWM reversal (pure-pursuit / UMBmark turn
+// overshoot near a heading target) flips the tick sign while the wheel is still coasting the old way.
+// Here each wheel's speed is predicted from the commanded PWM through the same first-order lag + dead-band
+// the motor has (tau and dead-band are MEASURE-ME on the real robot), and ticks take the sign of the
+// PREDICTED wheel speed. When the prediction is ~0 the last non-zero sign is held (coasting / deadband).
+class LagDirectionEstimator {
+public:
+  LagDirectionEstimator(double tau = 0.12, int deadband_pwm = 60) : tau_(tau), db_(deadband_pwm) {}
+  void command(int pwm, double t) {
+    advance(t);
+    int a = std::abs(pwm);
+    target_ = a < db_ ? 0.0 : std::copysign(static_cast<double>(a - db_) / (255 - db_), pwm);
+  }
+  int update(double t, long /*new_ticks*/) {
+    advance(t);
+    if (std::fabs(w_) > 0.02) est_ = w_ > 0 ? 1 : -1;
+    return est_;
+  }
+  int sign() const { return est_; }
+  double predicted() const { return w_; }
+private:
+  void advance(double t) {
+    if (t_ > 0) { double dt = std::max(0.0, t - t_); w_ += (target_ - w_) * std::min(1.0, dt / tau_); }
+    t_ = t;
+  }
+  double tau_; int db_; double w_ = 0, target_ = 0, t_ = -1; int est_ = 1;
 };
 }  // namespace uno_nav2_hardware

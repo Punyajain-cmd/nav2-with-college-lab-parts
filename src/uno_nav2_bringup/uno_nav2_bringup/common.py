@@ -26,12 +26,36 @@ class PoseWatcher(Node):
         self.tf = Buffer()
         self.tfl = TransformListener(self.tf, self)
         self.cmd = self.create_publisher(TwistStamped, '/diff_drive_controller/cmd_vel', 10)
+        # health monitor: raw controller odometry (rate gaps, publisher count) -> flags runs hit by stalls/cross-talk
+        self.raw = None; self.raw_last = None; self.raw_gap = 0.0
+        self.create_subscription(Odometry, '/diff_drive_controller/odom', self._raw, 50)
+
+    def _raw(self, m):
+        now = time.time()
+        if self.raw_last is not None: self.raw_gap = max(self.raw_gap, now - self.raw_last)
+        self.raw_last = now
+        p = m.pose.pose; self.raw = (p.position.x, p.position.y, yaw_of(p.orientation))
+
+    def health_reset(self):
+        self.raw_gap = 0.0
+
+    def publishers_ok(self):
+        # exactly one odometry publisher and one ground-truth publisher on this ROS domain
+        return (self.count_publishers('/diff_drive_controller/odom') == 1 and
+                self.count_publishers('/uno/ground_truth') == 1)
 
     def _gt(self, m):
         p = m.pose.pose
         self.gt = (p.position.x, p.position.y, yaw_of(p.orientation))
 
-    def est(self, frame='map'):
+    def est(self, frame='map', wait=2.0):
+        end = time.time() + wait
+        while True:
+            e = self._est(frame)
+            if e is not None or time.time() > end: return e
+            rclpy.spin_once(self, timeout_sec=0.02)
+
+    def _est(self, frame='map'):
         try:
             t = self.tf.lookup_transform(frame, 'base_link', rclpy.time.Time())
             return (t.transform.translation.x, t.transform.translation.y, yaw_of(t.transform.rotation))
@@ -52,6 +76,6 @@ class PoseWatcher(Node):
 
     def wait_ready(self, timeout=60.0):
         end = time.time() + timeout
-        while time.time() < end and (self.gt is None or self.est() is None):
+        while time.time() < end and (self.gt is None or self.raw is None or self._est() is None):
             rclpy.spin_once(self, timeout_sec=0.1)
-        return self.gt is not None and self.est() is not None
+        return self.gt is not None and self._est() is not None

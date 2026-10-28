@@ -10,10 +10,10 @@ import matplotlib.pyplot as plt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R, P, M = (os.path.join(ROOT, d) for d in ('experiments/results', 'experiments/plots', 'media'))
 os.makedirs(P, exist_ok=True); os.makedirs(M, exist_ok=True)
-ORDER = ['ideal', 'naive', 'inferred_noekf', 'inferred', 'inferred_imu']
+ORDER = ['ideal', 'naive', 'inferred_v1', 'inferred_noekf', 'inferred', 'inferred_imu']
 LABEL = {'ideal': 'ideal encoders\n(signed, 4096/rev)', 'naive': 'direction-less\n20 slots, no fix',
-         'inferred': 'PWM-sign inference\n+ EKF', 'inferred_noekf': 'PWM-sign inference\n(no EKF)', 'inferred_imu': 'inference + EKF\n+ optional gyro'}
-COL = {'inferred_noekf': '#27ae60', 'ideal': '#555555', 'naive': '#c0392b', 'inferred': '#0a5235', 'inferred_imu': '#2e86c1'}
+         'inferred': 'PWM-sign v2 (lag model)\n+ EKF', 'inferred_v1': 'PWM-sign v1 (dead-time)\n+ EKF', 'inferred_noekf': 'PWM-sign inference\n(no EKF)', 'inferred_imu': 'inference + EKF\n+ optional gyro'}
+COL = {'inferred_v1': '#e67e22', 'inferred_noekf': '#27ae60', 'ideal': '#555555', 'naive': '#c0392b', 'inferred': '#0a5235', 'inferred_imu': '#2e86c1'}
 TAG = 'SIMULATION (Gazebo twin + Uno emulator)'
 
 
@@ -49,7 +49,9 @@ if umb:
         summary[f'umbmark_{c}'] = dict(n=len(rr), completed=sum(int(r['completed']) for r in rr),
                                       odom_err_mean_m=round(float(oe.mean()), 3), odom_err_max_m=round(float(oe.max()), 3),
                                       emax_m=round(float(max(cg.values())), 3) if cg else None,
-                                      odom_err_median_m=round(float(np.median(oe)), 3))
+                                      odom_err_median_m=round(float(np.median(oe)), 3),
+                                      single_publisher_all=all(r.get('single_publisher', '1') == '1' for r in rr),
+                                      odom_max_gap_s=round(max(float(r.get('odom_max_gap_s') or 0) for r in rr), 3))
     a1.axhline(0, c='k', lw=.5); a1.axvline(0, c='k', lw=.5); a1.set_aspect('equal', 'datalim')
     a1.set_xlabel('odometry error x [m]'); a1.set_ylabel('odometry error y [m]'); a1.set_title('UMBmark 1 m square: true − odometry end point')
     a1.legend(fontsize=7, ncol=2); stamp(a1)
@@ -73,7 +75,8 @@ if nav:
                                    nav2_reported_success=int(nsucc.sum()),
                                    time_to_goal_median_s=round(float(np.median(t[s == 1])), 1) if s.any() else None,
                                    true_err_median_m=round(float(np.median(te)), 3), drift_median_m=round(float(np.median(dr)), 3),
-                                   drift_max_m=round(float(dr.max()), 3))
+                                   drift_max_m=round(float(dr.max()), 3),
+                                   single_publisher_all=all(r.get('single_publisher', '1') == '1' for r in rr))
     x = range(len(ks))
     axs[0].bar(x, [100 * summary[f'nav_{c}']['success_rate'] for c in ks], color=[COL[c] for c in ks])
     for i, c in enumerate(ks): axs[0].text(i, 100 * summary[f'nav_{c}']['success_rate'] + 1, f"{summary[f'nav_{c}']['success']}/{summary[f'nav_{c}']['n']}", ha='center', fontsize=9)

@@ -33,3 +33,22 @@ TEST(Direction, ZeroPwmKeepsSign) {
   DirectionEstimator d; d.command(-1, 0); d.update(1.0, 0);
   EXPECT_EQ(d.sign(), -1); d.command(0, 1.1); EXPECT_EQ(d.update(1.2, 1), -1);
 }
+TEST(LagDirection, ShortReversalKeepsCoastingSign) {
+  LagDirectionEstimator d(0.12, 60);
+  d.command(200, 0.0);
+  for (double t = 0.02; t < 1.0; t += 0.02) { d.command(200, t); EXPECT_EQ(d.update(t, 1), 1); }
+  // 0.1 s reverse pulse at minimum PWM (turn overshoot): the wheel never actually reverses
+  for (double t = 1.0; t < 1.1; t += 0.02) { d.command(-80, t); EXPECT_EQ(d.update(t, 1), 1); }
+}
+TEST(LagDirection, SustainedReversalSwitches) {
+  LagDirectionEstimator d(0.12, 60);
+  for (double t = 0.0; t < 1.0; t += 0.02) { d.command(200, t); d.update(t, 1); }
+  int s = 1; for (double t = 1.0; t < 1.6; t += 0.02) { d.command(-200, t); s = d.update(t, 1); }
+  EXPECT_EQ(s, -1);
+}
+TEST(LagDirection, DeadbandHoldsLastSign) {
+  LagDirectionEstimator d(0.12, 60);
+  for (double t = 0.0; t < 1.0; t += 0.02) { d.command(-200, t); d.update(t, 1); }
+  for (double t = 1.0; t < 3.0; t += 0.02) { d.command(0, t); d.update(t, 0); }
+  EXPECT_EQ(d.sign(), -1);
+}

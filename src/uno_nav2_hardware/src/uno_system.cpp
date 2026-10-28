@@ -28,6 +28,9 @@ UnoSystem::CallbackReturn UnoSystem::on_init(const hardware_interface::HardwareI
   latency_log_ = P(info, "latency_log", "");
   double dead = std::stod(P(info, "dead_time_s", "0.15")), stop = std::stod(P(info, "stop_timeout_s", "0.25"));
   dir_[0] = DirectionEstimator(dead, stop); dir_[1] = DirectionEstimator(dead, stop);
+  use_lag_ = P(info, "direction_model", "lag") == "lag";
+  double tau = std::stod(P(info, "motor_tau_s", "0.12"));
+  lag_[0] = LagDirectionEstimator(tau, min_pwm_); lag_[1] = LagDirectionEstimator(tau, min_pwm_);
   if (info.joints.size() != 2) { RCLCPP_ERROR(LOG(), "need exactly 2 wheel joints"); return CallbackReturn::ERROR; }
   RCLCPP_INFO(LOG(), "port=%s ticks/rev=%d signed=%d inference=%d min_pwm=%d max_w=%.1f", port_.c_str(),
               ticks_per_rev_, signed_, infer_, min_pwm_, max_w_);
@@ -114,7 +117,7 @@ hardware_interface::return_type UnoSystem::read(const rclcpp::Time &, const rclc
     long d = ticks[i] - prev_t_[i]; prev_t_[i] = ticks[i];
     double dpos;
     if (signed_) dpos = d * k;                                    // ideal quadrature-like encoder
-    else if (infer_) dpos = std::labs(d) * k * dir_[i].update(t, std::labs(d));   // the fix
+    else if (infer_) dpos = std::labs(d) * k * (use_lag_ ? lag_[i].update(t, std::labs(d)) : dir_[i].update(t, std::labs(d)));   // the fix
     else dpos = std::labs(d) * k;                                 // naive: every tick counted forward
     pos_[i] += dpos;
     vel_[i] = 0.7 * vel_[i] + 0.3 * (dpos / dt);                  // coarse ticks -> low-pass velocity
@@ -129,7 +132,7 @@ hardware_interface::return_type UnoSystem::write(const rclcpp::Time &, const rcl
   for (int i = 0; i < 2; ++i) {
     double c = std::isfinite(cmd_[i]) ? cmd_[i] : 0.0;
     pwm[i] = velocity_to_pwm(c, max_w_, min_pwm_);
-    dir_[i].command(pwm[i] > 0 ? 1 : pwm[i] < 0 ? -1 : 0, t);
+    dir_[i].command(pwm[i] > 0 ? 1 : pwm[i] < 0 ? -1 : 0, t); lag_[i].command(pwm[i], t);
   }
   unsigned s = seq_++ % 100000;
   { std::lock_guard<std::mutex> lk(m_); sent_at_[s % 256] = t; }
