@@ -39,7 +39,7 @@ class UnoEmulator(Node):
         self.watchdog = p('watchdog_s', 0.3)
         self.sonar_sigma = p('sonar_noise_m', 0.005); self.sonar_rel = p('sonar_noise_rel', 0.01)
         self.dropout = p('sonar_dropout', 0.05); self.sonar_max = p('sonar_max_m', 4.0)
-        wr = p('wheel_radius', 0.0325); self.wb = p('wheel_sep', 0.14); self.wr = wr
+        wr = p('wheel_radius', 0.0365); self.wb = p('wheel_sep', 0.1125); self.wr = wr
         wmax, db, tau = p('max_wheel_speed', 15.0), p('deadband_pwm', 60), p('motor_tau_s', 0.12)
         self.motors = [Motor(wmax, db, tau, gn) for gn in (p('gain_left', 1.0), p('gain_right', 0.95))]
         self.seed = p('seed', 1); random.seed(self.seed)

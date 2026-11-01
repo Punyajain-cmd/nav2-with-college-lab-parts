@@ -3,7 +3,7 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import FancyBboxPatch
-PL="/workspace/roscon_nav2/experiments/plots/"; SM=json.load(open("/workspace/roscon_nav2/experiments/results/summary.json"))
+import os; R=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..",".."); PL=os.path.join(R,"experiments","plots")+"/"; SM=json.load(open(os.path.join(R,"experiments","results","summary.json")))
 LAT=SM.get("serial_rtt_emulator",{})
 G="#0a5235"; S="#fada8a"; D="#222"
 def page(n,title):

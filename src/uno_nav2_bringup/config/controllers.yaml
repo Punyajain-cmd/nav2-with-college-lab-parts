@@ -13,8 +13,8 @@ diff_drive_controller:
   ros__parameters:
     left_wheel_names: ["left_wheel_joint"]
     right_wheel_names: ["right_wheel_joint"]
-    wheel_separation: 0.14     # MEASURE-ME (keep equal to the URDF)
-    wheel_radius: 0.0325       # MEASURE-ME
+    wheel_separation: 0.1125   # MEASURED 112.5 mm (keep equal to the URDF)
+    wheel_radius: 0.0365       # MEASURED 73 mm diameter
     odom_frame_id: odom
     base_frame_id: base_link
     publish_rate: 50.0

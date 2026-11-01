@@ -13,9 +13,9 @@
   <xacro:arg name="latency_log" default=""/>
 
   <!-- ===== geometry: MEASURE-ME ===== -->
-  <xacro:property name="wheel_radius" value="0.0325"/>   <!-- MEASURE-ME: TT wheel ~65 mm dia; measure rolled distance / revs / 2pi -->
+  <xacro:property name="wheel_radius" value="0.0365"/>   <!-- MEASURED: 73 mm wheel diameter (refine with a 10-rev roll test) -->
   <xacro:property name="wheel_width" value="0.026"/>     <!-- MEASURE-ME -->
-  <xacro:property name="wheel_sep" value="0.14"/>        <!-- MEASURE-ME: centre-to-centre of tyre contact; calibrate with 10 in-place turns -->
+  <xacro:property name="wheel_sep" value="0.1125"/>      <!-- MEASURED: 112.5 mm wheel separation (refine with 10 in-place turns) -->
   <xacro:property name="base_x" value="0.20"/>           <!-- MEASURE-ME chassis length -->
   <xacro:property name="base_y" value="0.15"/>           <!-- MEASURE-ME chassis width -->
   <xacro:property name="base_z" value="0.05"/>
