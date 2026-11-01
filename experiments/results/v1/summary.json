@@ -1,0 +1,72 @@
+{
+ "umbmark_ideal": {
+  "n": 10,
+  "completed": 9,
+  "odom_err_mean_m": 0.111,
+  "odom_err_max_m": 1.092,
+  "emax_m": 0.002,
+  "odom_err_median_m": 0.002
+ },
+ "umbmark_naive": {
+  "n": 7,
+  "completed": 0,
+  "odom_err_mean_m": 2.586,
+  "odom_err_max_m": 3.673,
+  "emax_m": null,
+  "odom_err_median_m": 2.829
+ },
+ "umbmark_inferred_noekf": {
+  "n": 4,
+  "completed": 0,
+  "odom_err_mean_m": 0.245,
+  "odom_err_max_m": 0.305,
+  "emax_m": null,
+  "odom_err_median_m": 0.244
+ },
+ "umbmark_inferred": {
+  "n": 1,
+  "completed": 0,
+  "odom_err_mean_m": 23.524,
+  "odom_err_max_m": 23.524,
+  "emax_m": null,
+  "odom_err_median_m": 23.524
+ },
+ "nav_ideal": {
+  "n": 20,
+  "success": 19,
+  "success_rate": 0.95,
+  "nav2_reported_success": 19,
+  "time_to_goal_median_s": 16.9,
+  "true_err_median_m": 0.133,
+  "drift_median_m": 0.038,
+  "drift_max_m": 0.06
+ },
+ "nav_naive": {
+  "n": 10,
+  "success": 1,
+  "success_rate": 0.1,
+  "nav2_reported_success": 1,
+  "time_to_goal_median_s": 15.8,
+  "true_err_median_m": 2.29,
+  "drift_median_m": 2.128,
+  "drift_max_m": 2.951
+ },
+ "nav_inferred": {
+  "n": 10,
+  "success": 3,
+  "success_rate": 0.3,
+  "nav2_reported_success": 6,
+  "time_to_goal_median_s": 15.8,
+  "true_err_median_m": 0.325,
+  "drift_median_m": 0.394,
+  "drift_max_m": 0.975
+ },
+ "serial_rtt_emulator": {
+  "n": 3250,
+  "mean_ms": 4.18,
+  "p50_ms": 4.14,
+  "p95_ms": 4.6,
+  "p99_ms": 4.9,
+  "max_ms": 8.76
+ }
+}

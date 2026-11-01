@@ -1,0 +1,124 @@
+<?xml version="1.0"?>
+<!-- Uno Nav2 robot: Arduino Uno + L298N + 2 DC (TT) motors + 20-slot direction-less optical encoders + 1 HC-SR04.
+     Every value tagged MEASURE-ME is a placeholder: measure it on YOUR robot (see README "Hardware bring-up"). -->
+<robot name="uno_bot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- ===== launch-time arguments ===== -->
+  <xacro:arg name="sim" default="false"/>                     <!-- add Gazebo twin tags -->
+  <xacro:arg name="port" default="/tmp/uno_nav2"/>             <!-- /dev/ttyACM0 on the real robot -->
+  <xacro:arg name="encoder_signed" default="false"/>          <!-- true only for the 'ideal' experiment config -->
+  <xacro:arg name="ticks_per_rev" default="20"/>
+  <xacro:arg name="direction_inference" default="true"/>     <!-- PWM-sign inference (the fix) -->
+  <xacro:arg name="direction_model" default="lag"/>     <!-- lag = motor-model sign (v2), deadtime = v1 timer rule -->
+  <xacro:arg name="startup_delay_s" default="0.0"/>           <!-- 2.0 on a real Uno (auto-reset on port open) -->
+  <xacro:arg name="latency_log" default=""/>
+
+  <!-- ===== geometry: MEASURE-ME ===== -->
+  <xacro:property name="wheel_radius" value="0.0365"/>   <!-- MEASURED: 73 mm wheel diameter (refine with a 10-rev roll test) -->
+  <xacro:property name="wheel_width" value="0.026"/>     <!-- MEASURE-ME -->
+  <xacro:property name="wheel_sep" value="0.1125"/>      <!-- MEASURED: 112.5 mm wheel separation (refine with 10 in-place turns) -->
+  <xacro:property name="base_x" value="0.20"/>           <!-- MEASURE-ME chassis length -->
+  <xacro:property name="base_y" value="0.15"/>           <!-- MEASURE-ME chassis width -->
+  <xacro:property name="base_z" value="0.05"/>
+  <xacro:property name="base_h" value="0.035"/>          <!-- chassis bottom above ground -->
+  <xacro:property name="wheel_x" value="0.03"/>          <!-- MEASURE-ME axle position ahead of chassis centre -->
+  <xacro:property name="caster_x" value="-0.07"/>        <!-- MEASURE-ME -->
+  <xacro:property name="sonar_x" value="0.10"/>          <!-- MEASURE-ME HC-SR04 position from base_link -->
+  <xacro:property name="sonar_z" value="0.06"/>          <!-- MEASURE-ME -->
+  <xacro:property name="mass" value="0.6"/>              <!-- MEASURE-ME kg incl. batteries -->
+  <xacro:property name="max_wheel_speed" value="15.0"/>  <!-- MEASURE-ME rad/s at PWM 255 (on the floor, loaded) -->
+  <xacro:property name="min_pwm" value="60"/>            <!-- MEASURE-ME L298N/motor dead-band: lowest PWM that starts the wheel -->
+
+  <link name="base_footprint"/>
+  <joint name="base_joint" type="fixed"><parent link="base_footprint"/><child link="base_link"/><origin xyz="0 0 0"/></joint>
+  <link name="base_link">
+    <visual><origin xyz="0 0 ${base_h + base_z/2}"/><geometry><box size="${base_x} ${base_y} ${base_z}"/></geometry>
+      <material name="green"><color rgba="0.04 0.32 0.21 1"/></material></visual>
+    <collision><origin xyz="0 0 ${base_h + base_z/2}"/><geometry><box size="${base_x} ${base_y} ${base_z}"/></geometry></collision>
+    <inertial><origin xyz="0 0 ${base_h + base_z/2}"/><mass value="${mass}"/>
+      <inertia ixx="0.0013" iyy="0.0021" izz="0.0031" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+
+  <xacro:macro name="wheel" params="side y">
+    <link name="${side}_wheel_link">
+      <visual><origin rpy="${pi/2} 0 0"/><geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="black"><color rgba="0.1 0.1 0.1 1"/></material></visual>
+      <!-- sphere collision = single contact point at the tyre centre-line (a gz cylinder contacts at its inner edge, which shrinks the effective track by the tyre width) -->
+      <collision><geometry><sphere radius="${wheel_radius}"/></geometry></collision>
+      <inertial><mass value="0.05"/><inertia ixx="2e-5" iyy="2.6e-5" izz="2e-5" ixy="0" ixz="0" iyz="0"/></inertial>
+    </link>
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/><child link="${side}_wheel_link"/>
+      <origin xyz="${wheel_x} ${y} ${wheel_radius}"/><axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+  <xacro:wheel side="left" y="${wheel_sep/2}"/>
+  <xacro:wheel side="right" y="${-wheel_sep/2}"/>
+
+  <link name="caster_link">
+    <collision><geometry><sphere radius="0.012"/></geometry></collision>
+    <visual><geometry><sphere radius="0.012"/></geometry></visual>
+    <inertial><mass value="0.01"/><inertia ixx="1e-6" iyy="1e-6" izz="1e-6" ixy="0" ixz="0" iyz="0"/></inertial>
+  </link>
+  <joint name="caster_joint" type="fixed"><parent link="base_link"/><child link="caster_link"/><origin xyz="${caster_x} 0 0.012"/></joint>
+
+  <link name="sonar_link"/>
+  <joint name="sonar_joint" type="fixed"><parent link="base_link"/><child link="sonar_link"/><origin xyz="${sonar_x} 0 ${sonar_z}"/></joint>
+  <link name="imu_link"/>  <!-- optional MPU6050 (not on the robot by default) -->
+  <joint name="imu_joint" type="fixed"><parent link="base_link"/><child link="imu_link"/><origin xyz="0 0 0.06"/></joint>
+
+  <!-- ===== ros2_control: the SAME hardware plugin in sim, emulator and real (only 'port' changes) ===== -->
+  <ros2_control name="UnoSystem" type="system">
+    <hardware>
+      <plugin>uno_nav2_hardware/UnoSystem</plugin>
+      <param name="port">$(arg port)</param>
+      <param name="baud">115200</param>
+      <param name="ticks_per_rev">$(arg ticks_per_rev)</param>
+      <param name="encoder_signed">$(arg encoder_signed)</param>
+      <param name="direction_inference">$(arg direction_inference)</param>
+      <param name="direction_model">$(arg direction_model)</param>
+      <param name="motor_tau_s">0.12</param>          <!-- MEASURE-ME: motor time constant (step PWM, time to 63% speed) -->
+      <param name="dead_time_s">0.15</param>          <!-- MEASURE-ME: ~motor spin-down time after PWM sign flip -->
+      <param name="stop_timeout_s">0.25</param>       <!-- no tick for this long => wheel considered stopped -->
+      <param name="min_pwm">${min_pwm}</param>
+      <param name="max_wheel_speed">${max_wheel_speed}</param>
+      <param name="startup_delay_s">$(arg startup_delay_s)</param>
+      <param name="latency_log">$(arg latency_log)</param>
+    </hardware>
+    <joint name="left_wheel_joint"><command_interface name="velocity"/><state_interface name="position"/><state_interface name="velocity"/></joint>
+    <joint name="right_wheel_joint"><command_interface name="velocity"/><state_interface name="position"/><state_interface name="velocity"/></joint>
+    <sensor name="sonar"><state_interface name="range"/></sensor>
+  </ros2_control>
+
+  <xacro:if value="$(arg sim)">
+    <!-- Gazebo twin. Wheels are velocity-driven by the Uno emulator (which models the motor + dead-band + lag);
+         the emulator reads joint angles back and turns them into direction-less 20-slot ticks. -->
+    <gazebo reference="caster_link"><mu1>0.0</mu1><mu2>0.0</mu2></gazebo>
+    <gazebo reference="left_wheel_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+    <gazebo reference="right_wheel_link"><mu1>1.0</mu1><mu2>1.0</mu2></gazebo>
+    <gazebo>
+      <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+        <joint_name>left_wheel_joint</joint_name><topic>/uno/left_cmd</topic></plugin>
+      <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+        <joint_name>right_wheel_joint</joint_name><topic>/uno/right_cmd</topic></plugin>
+      <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+        <topic>/uno/joint_states</topic></plugin>
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame><robot_base_frame>gt_base</robot_base_frame><dimensions>2</dimensions>
+        <odom_topic>/uno/ground_truth</odom_topic><odom_publish_frequency>50</odom_publish_frequency></plugin>
+    </gazebo>
+    <gazebo reference="sonar_link">
+      <!-- HC-SR04 cone approximated by a 9-ray fan over +-7.5 deg; noise + dropouts are added in the emulator -->
+      <sensor name="sonar_rays" type="gpu_lidar">
+        <topic>/uno/sonar_rays</topic><update_rate>16</update_rate>
+        <lidar><scan><horizontal><samples>9</samples><min_angle>-0.131</min_angle><max_angle>0.131</max_angle></horizontal></scan>
+          <range><min>0.02</min><max>4.0</max></range></lidar>
+        <always_on>true</always_on>
+      </sensor>
+    </gazebo>
+    <gazebo reference="imu_link">
+      <sensor name="imu" type="imu"><topic>/uno/imu</topic><update_rate>50</update_rate><always_on>true</always_on>
+        <imu><angular_velocity><z><noise type="gaussian"><mean>0</mean><stddev>0.005</stddev><bias_mean>0.003</bias_mean></noise></z></angular_velocity></imu>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+</robot>
