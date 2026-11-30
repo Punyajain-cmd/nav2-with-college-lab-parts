@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  emulator:
+    name: emulator tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run documented emulator-mode tests
+        run: |
+          docker run --rm \
+            -e PYTHONUNBUFFERED=1 \
+            -e ROS_DOMAIN_ID=43 \
+            -e RCUTILS_LOGGING_BUFFERED_STREAM=0 \
+            -v "$GITHUB_WORKSPACE":/ws -w /ws \
+            osrf/ros:jazzy-desktop \
+            bash -lc '
+              set -euo pipefail
+              source /opt/ros/jazzy/setup.bash
+              apt-get update
+              apt-get install -y --no-install-recommends python3-pytest python3-colcon-common-extensions python3-colcon-ros
+              colcon build --symlink-install --packages-select uno_nav2_bringup
+              source install/setup.bash
+              python3 -m pytest src/uno_nav2_bringup/test/test_emulator.py -q
+            '
