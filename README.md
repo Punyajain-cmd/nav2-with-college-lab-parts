@@ -1,6 +1,6 @@
-# Nav2 on College-Lab Parts
+# Navigation under Partial Proprioception
 
-ROS 2 Jazzy, ros2_control and Nav2 on an Arduino Uno + L298N + HC-SR04 + 20-slot encoder robot. This is the companion repo for the ROSCon India 2026 talk proposal *"Nav2 on College-Lab Parts: What Breaks, What Lies, and How to Fix It"* (Punya Malaiya Jain, IIT Madras); see `docs/cfp/`.
+ROS 2 Jazzy, ros2_control and Nav2 on an Arduino Uno + L298N + HC-SR04 + 20-slot encoder robot. This is the companion repo for the ROSCon India 2026 talk proposal *"Navigation under Partial Proprioception: Closing the loop when sensing is incomplete"* (Punya Malaiya Jain, IIT Madras); see `docs/cfp/`.
 
 ROS 2 Jazzy stack for a ₹-budget differential-drive robot: **Arduino Uno + L298N + 2 DC (TT) motors + 20-slot single-channel
 optical encoders + one HC-SR04**, with a laptop as the compute. No new hardware is needed.
@@ -15,6 +15,8 @@ The hard part is the encoders. A single-channel slot sensor counts ticks but **c
 * feeds the sonar into Nav2 as `sensor_msgs/Range` through the costmap **range layer**;
 * runs the **same** `ros2_control` hardware plugin, YAML and launch files in three modes:
 
+Hardware you can build from: [bill of materials](hardware/BOM.md), [wiring](hardware/WIRING.md), [CAD](hardware/cad/README.md) (OpenSCAD + millimetre STL). How the ROS 2 graph is wired: [technical note](docs/TECHNICAL.md).
+
 | `mode:=` | What is on the other end of the serial port |
 |---|---|
 | `sim` | a Python Uno emulator over a pty, which drives a **Gazebo (gz Harmonic) twin**: motor dead-band and lag, 20-slot direction-less ticks, a 9-ray sonar cone with noise and dropouts, gyro |
@@ -23,6 +25,11 @@ The hard part is the encoders. A single-channel slot sensor counts ticks but **c
 
 ## Layout
 ```
+docs/TECHNICAL.md                     ROS 2 graph, protocol, direction model, frames, results
+hardware/BOM.md, hardware/BOM.csv     parts list (lab drawer; indicative replacement cost)
+hardware/WIRING.md                    Uno pinout matching the firmware
+hardware/cad/                         parametric OpenSCAD + STL (mm, REP-103 frame)
+hardware/photos/                      photographs of the built robot
 firmware/uno_nav2/uno_nav2.ino        Uno firmware: V/E line protocol, PWM, encoder ISRs, non-blocking sonar, watchdogs
 src/uno_nav2_description/             URDF/xacro (MEASURE-ME params), gz sensors, world + map of the test room
 src/uno_nav2_hardware/                C++ ros2_control SystemInterface (UnoSystem) + gtests
@@ -138,7 +145,7 @@ Draw the room's map (or adapt `tools/make_world.py`) and start the robot at `x0,
 3. Nav2 goals: 20 goals across 4 sessions; record success and the measured distance to each goal.
 
 ## Citing
-If this helps your team, cite the talk: Punya Malaiya Jain, *Nav2 on College-Lab Parts: What Breaks, What Lies, and How to Fix It*, ROSCon India 2026 (proposal; acceptance pending).
+If this helps your team, cite the talk: Punya Malaiya Jain, *Navigation under Partial Proprioception: Closing the loop when sensing is incomplete*, ROSCon India 2026 (proposal; acceptance pending).
 
 ## Contributing
 See `CONTRIBUTING.md`.
