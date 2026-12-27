@@ -27,7 +27,7 @@ def tbm(a,x,y,w,h,t):
     a.add_patch(plt.Rectangle((x,y),w,h,fc="#f6f6f6",ec="#999",ls="--",lw=2))
     a.text(x+w/2,y+h/2,t+"\n\n[ TO BE MEASURED ]",ha="center",va="center",fontsize=13,color="#777")
 with PdfPages("roscon_slides.pdf") as pdf:
-    f,a=page(1,"Nav2 on College-Lab Parts: What Breaks, What Lies")
+    f,a=page(1,"Navigation under Partial Proprioception")
     a.text(0.6,7.2,"Arduino Uno · L298N · HC-SR04 · 20-slot encoders · laptop  =  ₹0 new hardware",fontsize=17,color=G,va="top")
     bullets(a,["These parts are already in most Indian college labs (Robocon, e-Yantra, Inter-IIT teams)",
                "Nav2 tutorials assume a lidar, quadrature encoders and an SBC",

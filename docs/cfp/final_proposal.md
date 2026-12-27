@@ -1,6 +1,6 @@
 # ROSCon India 2026 — Final Proposal
 
-**Title:** Nav2 on College-Lab Parts: What Breaks, What Lies, and How to Fix It
+**Title:** Navigation under Partial Proprioception: Closing the loop when sensing is incomplete
 **Length:** 20 min
 
 ## Summary (public)

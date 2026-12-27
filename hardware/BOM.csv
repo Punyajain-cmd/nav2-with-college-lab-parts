@@ -1,0 +1,14 @@
+item,qty,role,spec,lab_status,indicative_inr_each,notes
+Arduino Uno R3 (or clone),1,MCU: PWM encoder ticks sonar serial,ATmega328P 16 MHz 5 V USB-B,already in a typical lab,450,"Firmware uno_nav2.ino. Laptop is the ROS 2 computer; no SBC on the robot."
+L298N dual H-bridge module,1,Motor driver,ENA/ENB jumpers removed so Uno PWM reaches the enable pins,already in a typical lab,100,Logic 5 V from Uno. Motor supply from the battery only. Common ground with the Uno is mandatory.
+TT yellow gear motor,2,Drive,6 V class DC gearmotor shaft to wheel and encoder disc,already in a typical lab,120,One left one right. Swap leads or set INVERT_L / INVERT_R if a wheel spins the wrong way.
+Wheel 73 mm diameter,2,Drive wheel,measured diameter 73 mm so radius 36.5 mm; rubber tyre,already in a typical lab,0,Often sold with the TT motor. Refine radius with a 10-revolution roll test.
+20-slot encoder disc + IR slot sensor,2,Wheel ticks no direction,single channel rising edge; 20 slots on the wheel shaft,already in a typical lab,40,"Disc is hardware/cad/stl/encoder_disc_20.stl. One revolution must count 20 ticks."
+HC-SR04 ultrasonic module,1,Forward range,TRIG D11 ECHO D12; firmware timeout about 4.3 m,already in a typical lab,60,One beam. Not a lidar. 0 mm in the protocol means no echo.
+Ball caster,1,Third support,nominal 12 mm radius in the URDF,already in a typical lab,30,Keeps the chassis level. Measure caster_x on your print.
+Battery holder x2,2,Motor supply,voltage suited to the TT motors through the L298N (typically 6 to 7.4 V),already in a typical lab,40,Do not back-feed the L298N 5 V pin into the Uno while USB is plugged in.
+Chassis plates,1,Structure,PLA or similar; base 200 x 150 mm in the model,print from this repo,80,Filament only if you print hardware/cad/stl. Photos show a white printed chassis; your lab print may differ.
+Dupont jumper wires,1,Interconnect,signal wiring only; motor power uses heavier leads,already in a typical lab,50,Bundle and strain-relief. A loose encoder wire looks like a stalled wheel.
+USB-A to USB-B cable,1,Uno serial and Uno power,115200 baud,already in a typical lab,50,Port /dev/ttyACM0 on Linux. Opening the port resets the Uno; launch waits startup_delay_s 2.0.
+Laptop with ROS 2 Jazzy,1,Compute,Docker image in docker/ or a native Jazzy install,already in a typical lab,0,Runs ros2_control Nav2 and the EKF. Nothing heavier than the Uno is on the robot.
+MPU6050 (optional),1,Yaw rate,not fitted by default,optional,150,Launch imu:=true uses ekf_imu.yaml. Do not claim gyro results unless you log them.
