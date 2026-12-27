@@ -1,5 +1,7 @@
 # Navigation under Partial Proprioception
 
+![Nav2 simulation](media/sim_nav2.gif)
+
 ROS 2 Jazzy, ros2_control and Nav2 on an Arduino Uno + L298N + HC-SR04 + 20-slot encoder robot. This is the companion repo for the ROSCon India 2026 talk proposal *"Navigation under Partial Proprioception: Closing the loop when sensing is incomplete"* (Punya Malaiya Jain, IIT Madras); see `docs/cfp/`.
 
 ROS 2 Jazzy stack for a ₹-budget differential-drive robot: **Arduino Uno + L298N + 2 DC (TT) motors + 20-slot single-channel
