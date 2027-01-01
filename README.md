@@ -2,10 +2,11 @@
 
 ![Nav2 simulation](media/sim_nav2.gif)
 
-ROS 2 Jazzy, ros2_control and Nav2 on an Arduino Uno + L298N + HC-SR04 + 20-slot encoder robot. This is the companion repo for the ROSCon India 2026 talk proposal *"Navigation under Partial Proprioception: Closing the loop when sensing is incomplete"* (Punya Malaiya Jain, IIT Madras); see `docs/cfp/`.
+This repo runs ROS 2 Jazzy, ros2_control and Nav2 on a ₹-budget differential-drive robot built from **Arduino Uno + L298N + 2 DC (TT) motors + 20-slot single-channel optical encoders + one HC-SR04**, with a laptop as the compute; no new hardware is needed. It is the companion repo for the ROSCon India 2026 talk proposal *"Navigation under Partial Proprioception: Closing the loop when sensing is incomplete"* (Punya Malaiya Jain, IIT Madras); see `docs/cfp/`.
 
-ROS 2 Jazzy stack for a ₹-budget differential-drive robot: **Arduino Uno + L298N + 2 DC (TT) motors + 20-slot single-channel
-optical encoders + one HC-SR04**, with a laptop as the compute. No new hardware is needed.
+A companion project on the same robot, [uno-sim2real-rl](https://github.com/Punyajain-cmd/uno-sim2real-rl), trains a PPO obstacle-avoidance policy in simulation for sim-to-real transfer.
+
+## Method
 
 The hard part is the encoders. A single-channel slot sensor counts ticks but **cannot see which way the wheel turns**, and with
 20 slots each tick is ~1 cm of travel. This repo:
@@ -14,8 +15,11 @@ The hard part is the encoders. A single-channel slot sensor counts ticks but **c
   keeps its sign while it coasts through a reversal (`LagDirectionEstimator`; the older fixed dead-time rule `DirectionEstimator`
   is kept as `config:=inferred_v1`; both in `src/uno_nav2_hardware/include/uno_nav2_hardware/protocol.hpp`);
 * fuses the result in a `robot_localization` EKF (the optional MPU6050 gyro is supported but not required);
-* feeds the sonar into Nav2 as `sensor_msgs/Range` through the costmap **range layer**;
-* runs the **same** `ros2_control` hardware plugin, YAML and launch files in three modes:
+* feeds the sonar into Nav2 as `sensor_msgs/Range` through the costmap **range layer**.
+
+## Operating modes
+
+All three modes use the **same** `ros2_control` hardware plugin, YAML and launch files.
 
 Hardware you can build from: [bill of materials](hardware/BOM.md), [wiring](hardware/WIRING.md), [CAD](hardware/cad/README.md) (OpenSCAD + millimetre STL). How the ROS 2 graph is wired: [technical note](docs/TECHNICAL.md).
 
