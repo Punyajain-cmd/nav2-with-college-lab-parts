@@ -4,6 +4,8 @@
 
 This repo runs ROS 2 Jazzy, ros2_control and Nav2 on a ₹-budget differential-drive robot built from **Arduino Uno + L298N + 2 DC (TT) motors + 20-slot single-channel optical encoders + one HC-SR04**, with a laptop as the compute; no new hardware is needed. It is the companion repo for the ROSCon India 2026 talk proposal *"Navigation under Partial Proprioception: Closing the loop when sensing is incomplete"* (Punya Malaiya Jain, IIT Madras); see `docs/cfp/`.
 
+A companion project on the same robot, [uno-sim2real-rl](https://github.com/Punyajain-cmd/uno-sim2real-rl), trains a PPO obstacle-avoidance policy in simulation for sim-to-real transfer.
+
 ## Method
 
 The hard part is the encoders. A single-channel slot sensor counts ticks but **cannot see which way the wheel turns**, and with
